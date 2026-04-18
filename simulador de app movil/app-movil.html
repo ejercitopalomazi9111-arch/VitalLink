@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Vitalink App</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { 
+            background: #0f172a; 
+            color: white; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column;
+            padding: 20px;
+        }
+        .header { 
+            background: #1a1a2e; 
+            padding: 20px; 
+            margin: -20px -20px 20px -20px;
+            text-align: center;
+            border-bottom: 2px solid #e94560;
+        }
+        h1 { color: #e94560; font-size: 24px; }
+        .status { 
+            margin-top: 10px; 
+            padding: 10px; 
+            border-radius: 20px; 
+            text-align: center;
+            font-weight: bold;
+        }
+        .connected { background: rgba(5, 150, 105, 0.2); color: #34d399; }
+        .disconnected { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        
+        .button-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .big-button {
+            width: 80%;
+            height: 200px;
+            background: linear-gradient(135deg, #e94560, #dc2626);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .big-button:active {
+            transform: scale(0.95);
+        }
+        
+        .big-button:disabled {
+            background: #64748b;
+            transform: none;
+        }
+        
+        .info {
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚑 Vitalink EMS</h1>
+        <div id="status" class="status disconnected">Desconectado</div>
+    </div>
+    
+    <div class="button-container">
+        <button id="btn" class="big-button" disabled onclick="sendMessage()">
+            📱<br>Linqueados bro
+        </button>
+    </div>
+    
+    <div class="info">
+        Conectando a:<br>
+        purifier-purging-footsie.ngrok-free.dev
+    </div>
+
+    <script>
+        // 🌐 Tu URL de ngrok
+        const NGROK_URL = 'purifier-purging-footsie.ngrok-free.dev';
+        const WS_URL = `wss://${NGROK_URL}`;
+        
+        let ws = null;
+        const btn = document.getElementById('btn');
+        const status = document.getElementById('status');
+
+        function connect() {
+            ws = new WebSocket(WS_URL);
+            
+            ws.onopen = () => {
+                status.textContent = 'Conectado';
+                status.className = 'status connected';
+                btn.disabled = false;
+            };
+            
+            ws.onclose = () => {
+                status.textContent = 'Reconectando...';
+                status.className = 'status disconnected';
+                btn.disabled = true;
+                setTimeout(connect, 3000);
+            };
+            
+            ws.onerror = () => {
+                status.textContent = 'Error';
+                status.className = 'status disconnected';
+            };
+        }
+
+        function sendMessage() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) return;
+            
+            ws.send(JSON.stringify({
+                type: 'TEST_FROM_MOBILE',
+                payload: {
+                    message: 'Linqueados bro',
+                    device: 'CelularWebApp',
+                    timestamp: new Date().toISOString()
+                }
+            }));
+            
+            // Feedback visual
+            btn.style.background = '#10b981';
+            btn.innerHTML = '✅<br>Enviado!';
+            
+            setTimeout(() => {
+                btn.style.background = '';
+                btn.innerHTML = '📱<br>Linqueados bro';
+            }, 1000);
+        }
+
+        connect();
+    </script>
+</body>
+</html>
